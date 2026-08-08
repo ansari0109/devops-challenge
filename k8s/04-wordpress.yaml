@@ -23,7 +23,7 @@ spec:
           # placeholder - Jenkins overwrites this tag on every deploy via
           # `kubectl set image` (see Jenkinsfile). Replace <dockerhub-user>
           # for manual/local testing.
-          image: <dockerhub-user>/wp-challenge:latest
+          image: ansarizaib/wp-challenge:latest
           ports:
             - containerPort: 80
           env:
