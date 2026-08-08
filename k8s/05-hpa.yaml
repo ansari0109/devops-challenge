@@ -1,0 +1,41 @@
+# Reliability improvement: Horizontal Pod Autoscaler.
+#
+# WHY: fixed replica counts either waste resources at normal load or fall
+# over under a spike. HPA lets WordPress scale out automatically based on
+# real CPU usage instead of someone running `kubectl scale` by hand.
+#
+# PROBLEM IT SOLVES: manual capacity planning / no response to traffic spikes.
+#
+# TRADEOFF: WordPress writes uploads to a ReadWriteOnce PVC (see 02-pvc.yaml).
+# Only one pod can mount that volume read-write, so scaling out past 1 replica
+# with local disk storage risks multiple pods fighting over the same files or
+# failing to schedule, depending on the storage backend. In production this
+# pushes you toward ReadWriteMany storage (NFS/EFS) or S3-backed media so the
+# app tier is actually stateless and horizontally scalable.
+#
+# Prereq on minikube: `minikube addons enable metrics-server`
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: wordpress-hpa
+  namespace: wp-challenge
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: wordpress
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60
+    scaleUp:
+      stabilizationWindowSeconds: 0

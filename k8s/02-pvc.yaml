@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: wp-challenge
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wordpress-pvc
+  namespace: wp-challenge
+spec:
+  # ReadWriteOnce is the honest constraint discussed in the tradeoff section:
+  # minikube's default StorageClass doesn't support ReadWriteMany, so this
+  # PVC can only be mounted read-write by ONE pod at a time. That's fine at
+  # minReplicas=1, but it's the reason WordPress can't cleanly scale past a
+  # single writer without moving to RWX storage (NFS/EFS) or S3-backed media.
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
