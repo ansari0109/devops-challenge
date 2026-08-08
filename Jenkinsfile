@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKERHUB_USER = 'yourdockerhubusername'      // <-- change me
+        DOCKERHUB_USER = 'ansarizaib'     
         IMAGE_NAME     = "${DOCKERHUB_USER}/wp-challenge"
         IMAGE_TAG      = "${env.BUILD_NUMBER}"
         NAMESPACE      = 'wp-challenge'
